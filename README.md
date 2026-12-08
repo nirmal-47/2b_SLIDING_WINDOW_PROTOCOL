@@ -1,4 +1,7 @@
 # 2b IMPLEMENTATION OF SLIDING WINDOW PROTOCOL
+## Developed By: Nirmal.M
+## Reg No: 212225040282
+
 ## AIM
 ## ALGORITHM:
 1. Start the program.
@@ -7,58 +10,66 @@
 4. To send frames to server from the client side.
 5. If your frames reach the server it will send ACK signal to client
 6. Stop the Program
-
 ## PROGRAM
-### SERVER SIDE
-```
+### Server.py
+```py
 import socket
-s=socket.socket()
-s.bind(('localhost',9999))
-s.listen(1)
-print("server listening...")
-conn,addr=s.accept()
-print(f"connected to {addr}")
 
-while True:
-    frames= conn.recv(1024).decode()
-    if not frames:
+s = socket.socket()
+s.bind(('localhost', 8000))
+s.listen(5)
+
+print("Server waiting for client...")
+c, addr = s.accept()
+
+size = int(input("Enter number of frames to send: "))
+l = list(range(size))
+
+ws = int(input("Enter Window Size: "))
+
+st = 0
+i = 0
+
+while i < len(l):
+    st = i + ws
+
+    print("Sending frames:", l[i:st])
+    c.send(str(l[i:st]).encode())
+
+    ack = c.recv(1024).decode()
+
+    if ack:
+        print(ack)
+        i += ws
+    else:
         break
-    
-    print(f"received frames: {frames}")
-    ack_message =f"ACK for frames: {frames}"
-    conn.send(ack_message.encode())
-    
-conn.close()
+
+c.close()
 s.close()
 ```
-### CLIENT.PY
-```
+### Client.py
+```py
 import socket
-s=socket.socket()
-s.bind(('localhost',9999))
-s.listen(1)
-print("server listening...")
-conn,addr=s.accept()
-print(f"connected to {addr}")
+
+s = socket.socket()
+s.connect(('localhost', 8000))
 
 while True:
-    frames= conn.recv(1024).decode()
-    if not frames:
+    data = s.recv(1024).decode()
+
+    if data:
+        print("Received frames:", data)
+
+        s.send("ACK: Frames received".encode())
+    else:
         break
-    
-    print(f"received frames: {frames}")
-    ack_message =f"ACK for frames: {frames}"
-    conn.send(ack_message.encode())
-    
-conn.close()
+
 s.close()
 ```
-
 ## OUPUT
-### server.py
-<img width="1919" height="1079" alt="image" src="https://github.com/user-attachments/assets/bcbf4c1f-50ab-4f01-9d86-cd8230ac1c3b" />
-### client.py
-<img width="1919" height="1079" alt="image" src="https://github.com/user-attachments/assets/b45b24ab-47b8-4d4f-b9a0-406ce57398b8" />
+
+<img width="1917" height="1078" alt="Screenshot 2026-11-29 185046" src="https://github.com/user-attachments/assets/a41a8f5c-2945-4f04-8d55-25d7d568ce95" />
+
 
 ## RESULT
 Thus, python program to perform stop and wait protocol was successfully executed
